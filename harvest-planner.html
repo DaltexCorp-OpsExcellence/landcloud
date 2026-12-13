@@ -593,6 +593,40 @@ body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
 .fx{display:contents}
 @media (max-width:900px){.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;width:100%}.fx .spacer{display:none}.fx .fgrp{display:contents}.fx .sel,.fx .qwrap,.fx .search{width:100%;max-width:none;box-sizing:border-box}.fx .qwrap{grid-column:1/-1}.fx #qCount{grid-column:1/-1;margin-top:-4px}}
 @media (min-width:1200px){.filterbar{flex-wrap:nowrap;gap:6px}.filterbar .search{width:132px}.filterbar .chip{padding:5px 9px}.filterbar #since{max-width:170px}.filterbar #typeSel{max-width:120px}}
+/* Plan sheet tab */
+.pst{border-collapse:separate;border-spacing:0}
+.pst th,.pst td{white-space:nowrap;padding:4px 7px;font-size:12px}
+.pst th{font-size:10px}.pst th.psd{min-width:34px;text-align:center}.pst td.psd{text-align:right;color:var(--plan-c);font-style:italic}
+.pst .psl{position:sticky;z-index:2;background:var(--card);text-align:left}
+.pst thead .psl{z-index:5}
+.pst .psl{box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+.pst .psl0{left:0}.pst.cols1 .psl0{width:200px;min-width:200px;max-width:200px}
+.pst.cols3 .psl0{width:64px;min-width:64px;max-width:64px}.pst.cols3 .psl1{left:64px;width:84px;min-width:84px;max-width:84px}.pst.cols3 .psl2{left:148px;width:52px;min-width:52px;max-width:52px}
+.pst .psm>th:not(.psl):not(.psd){white-space:normal;line-height:1.2;vertical-align:middle;text-align:center;font-size:9.5px;letter-spacing:0;overflow-wrap:anywhere}
+.pst .psm>th.psrem:not(.psl):not(.psd){white-space:nowrap;font-size:9px;letter-spacing:-.2px;overflow-wrap:normal;padding-left:1px;padding-right:1px}
+.pst .psm>th.psrem:not(.psl) .f{white-space:normal;letter-spacing:0}
+.pst .psm>th .f{display:block;font-weight:400;font-size:9px;text-transform:none;margin-top:2px}
+.pst .psm>th.psl{vertical-align:middle}
+.pstools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.pstools .sub{margin:0}
+.pst td.pssel{background:color-mix(in srgb,var(--accent) 22%,var(--card))!important;outline:1px solid var(--accent);outline-offset:-1px}
+.pst tbody td.num{cursor:cell;user-select:none}
+.psfb{all:unset;cursor:pointer;padding:0 3px;opacity:.6}.psfb:hover{opacity:1}
+#psStat{position:fixed;right:18px;bottom:14px;z-index:80;background:var(--card);border:1px solid var(--border2);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:8px 14px;font-size:12.5px;display:none;gap:16px}
+#psStat b{font-variant-numeric:tabular-nums}#psStat.on{display:flex}
+#psDlg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+#psDlg .bx{background:var(--card);border-radius:12px;padding:18px 20px;width:min(520px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#psDlg label{display:block;font-size:12px;margin:10px 0 4px;color:var(--muted,#667)}#psDlg input{width:100%;box-sizing:border-box;padding:8px;font-size:14px;border:1px solid var(--border2);border-radius:8px;background:var(--bg,#fff);color:var(--text)}
+#psDlg .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#psDlg .chips button{all:unset;cursor:pointer;font-size:11.5px;padding:3px 8px;border:1px solid var(--border2);border-radius:20px}
+#psDlg .err{color:var(--red);font-size:12px;min-height:16px;margin-top:6px}#psDlg .act{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.pst td.pastd,.pst th.pastd{background:color-mix(in srgb,var(--bg2) 60%,var(--card))}
+.pst td.today,.pst th.today{background:var(--accent-bg)}
+.pst td.wk,.pst th.wk{background:color-mix(in srgb,var(--bg2) 85%,var(--card))}
+.pst tr.pssub1 td{font-weight:700;background:color-mix(in srgb,var(--grp-bg,var(--accent-bg)) 70%,var(--card))}
+.pst tr.pssub2 td{font-weight:600;background:color-mix(in srgb,var(--bg2) 55%,var(--card))}
+.pst tr.tot td{background:var(--subtot)}
+.card .pswrap{max-height:calc(100vh - 170px);overflow:auto}
+.pst thead th{position:sticky;top:0;z-index:3;background:var(--card)}.pst thead tr:nth-child(2) th{top:22px}
+.pst thead th.psl{z-index:6}
 /* 6: tap targets */
 @media (max-width:768px),(pointer:coarse){.pageswitch button{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center}.filterbar .chip{min-height:40px;box-sizing:border-box}}
 .mg th.bdg{background:color-mix(in srgb,var(--amber,#c98a1b) 16%,var(--card))!important;color:var(--text)}
@@ -620,6 +654,7 @@ body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
       <h1>Harvest Planner</h1>
       <div class="spacer"></div>
       <div class="pageswitch" id="tabs">
+        <button data-t="ps">Harvest Presenter</button>
         <button data-t="est" class="on">Estimates</button>
         <button data-t="sum">Summary</button>
         <button data-t="chg">Changes</button>
@@ -1229,6 +1264,112 @@ function allChanges(list,from,to=TODAY){
   const out=[];list.forEach(p=>changes(p,from,to).forEach(e=>{const prev=prevOf(p,e);out.push({p,e,prev,d:e.v-prev})}));
   return out.sort((a,b)=>b.e.d.localeCompare(a.e.d)||Math.abs(b.d)-Math.abs(a.d));
 }
+/* ---------- Plan sheet: the "Plan" tab of the hourly Google Sheet, as a view (same columns + one plan column per day) ----------
+   Total area · Prod area (EXP) · Prod area qty (budget of EXP plots) · Yield/area (= qty ÷ prod area) · Budget · Agro qty (latest estimate)
+   · Est. change (agro − budget) · Harvested (Raw PK) · Sales (field sorting + local sales) · Remain (budget − harvested) · Period (plan from today to season end) */
+function psAgg(ps){const o={area:0,parea:0,pqty:0,bud:0,agro:0,harv:0,sales:0,period:0};
+  ps.forEach(p=>{o.area+=p.area;if(productive(p)){o.parea+=p.area;o.pqty+=p.budget||0}o.bud+=p.budget||0;o.agro+=est(p);o.harv+=total(p);o.sales+=p.local||0});
+  return o}
+function psDays(){let lo=null,hi=null;for(const k in PLAN){if(!PLAN[k])continue;const d=k.slice(k.lastIndexOf('|')+1);if(!lo||d<lo)lo=d;if(!hi||d>hi)hi=d}
+  lo=lo&&lo<TODAY?lo:TODAY;lo=lo.slice(0,8)+'01';if(lo<SEASON_LO)lo=SEASON_LO;
+  let end=hi&&hi>TODAY?hi:addDays(TODAY,30);const e=new Date(end.slice(0,7)+'-01T00:00:00Z');e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);end=e.toISOString().slice(0,10);if(end>SEASON_HI)end=SEASON_HI;
+  const out=[];for(let d=lo;d<=end;d=addDays(d,1))out.push(d);return out}
+/* --- formula columns (saved in this browser only) --- */
+const PSVARS=[['Total area','area'],['Prod area','parea'],['Prod qty','pqty'],['Yield','yield'],['Budget','bud'],['Agro qty','agro'],['Agro','agro'],['Est. change','change'],['Change','change'],['Harvest','harv'],['Harvested','harv'],['Sales','sales'],['Remaining','remain'],['Remain','remain'],['Period','period']];
+function psParse(src){const t=[];let s=src.trim(),i=0;const names=[...PSVARS].sort((a,b)=>b[0].length-a[0].length);
+  while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){const m=s.slice(i).match(/^[0-9]*\.?[0-9]+/);if(!m)throw 'Bad number';t.push({n:+m[0]});i+=m[0].length;continue}
+    if('+-*/()'.includes(c)){t.push({o:c});i++;continue}
+    const nm=names.find(([k])=>s.slice(i,i+k.length).toLowerCase()===k.toLowerCase()&&!/[a-z0-9]/i.test(s[i+k.length]||''));
+    if(nm){t.push({v:nm[1]});i+=nm[0].length;continue}
+    throw 'Unknown name at "'+s.slice(i,i+12)+'"'}
+  let k=0;const pk=()=>t[k],eat=o=>{if(t[k]&&t[k].o===o){k++;return true}return false};
+  const prim=()=>{const x=t[k];if(!x)throw 'Formula ends early';if(eat('(')){const e=add();if(!eat(')'))throw 'Missing )';return e}
+    if(eat('-'))return {u:prim()};if(x.n!=null||x.v){k++;return x}throw 'Unexpected "'+x.o+'"'};
+  const mul=()=>{let l=prim();while(pk()&&(pk().o==='*'||pk().o==='/')){const o=t[k++].o;l={o,l,r:prim()}}return l};
+  const add=()=>{let l=mul();while(pk()&&(pk().o==='+'||pk().o==='-')){const o=t[k++].o;l={o,l,r:mul()}}return l};
+  if(!t.length)throw 'Empty formula';const e=add();if(k<t.length)throw 'Unexpected "'+(t[k].o||'')+'"';return e}
+function psEval(e,V){if(!e)return null;if(e.n!=null)return e.n;if(e.v)return V[e.v]==null?null:V[e.v];
+  if(e.u)return (x=>x==null?null:-x)(psEval(e.u,V));const a=psEval(e.l,V),b=psEval(e.r,V);if(a==null||b==null)return null;
+  const r=e.o==='+'?a+b:e.o==='-'?a-b:e.o==='*'?a*b:(Math.abs(b)<1e-9?null:a/b);return r==null||!isFinite(r)?null:r}
+let PSF=[];try{PSF=(JSON.parse(localStorage.getItem('hp2-psf')||'[]')||[]).map(f=>{try{return {...f,ast:psParse(f.expr)}}catch(e){return null}}).filter(Boolean)}catch(e){PSF=[]}
+const psSave=()=>localStorage.setItem('hp2-psf',JSON.stringify(PSF.map(f=>({name:f.name,expr:f.expr}))));
+function psDialog(i){const f=i==null?{name:'',expr:''}:PSF[i];const d=document.createElement('div');d.id='psDlg';
+  d.innerHTML=`<div class="bx"><h2 style="margin:0">${i==null?'Add':'Edit'} formula column</h2><label>Column name</label><input id="psN" maxlength="24" placeholder="e.g. % harvested" value="${esc(f.name)}">
+  <label>Formula: use + − × ÷ ( ) and the column names below</label><input id="psE" placeholder="e.g. Harvest / Budget * 100" value="${esc(f.expr)}">
+  <div class="chips">${['Total area','Prod area','Prod qty','Yield','Budget','Agro qty','Est. change','Harvest','Sales','Remaining','Period'].map(n=>`<button data-ins="${n}">${n}</button>`).join('')}</div>
+  <div class="err" id="psErr"></div><div class="act"><button class="btn sm" id="psX">Cancel</button><button class="btn sm pri" id="psOk">Save</button></div></div>`;
+  document.body.appendChild(d);const N=d.querySelector('#psN'),E=d.querySelector('#psE'),Er=d.querySelector('#psErr');(i==null?N:E).focus();
+  const close=()=>d.remove();
+  const ok=()=>{const name=N.value.trim(),expr=E.value.trim();if(!name){Er.textContent='Give the column a name.';return}
+    let ast;try{ast=psParse(expr)}catch(x){Er.textContent=String(x);return}
+    const o={name,expr,ast};if(i==null)PSF.push(o);else PSF[i]=o;psSave();close();keepScroll(render)};
+  d.addEventListener('click',e=>{if(e.target===d||e.target.id==='psX')close();if(e.target.id==='psOk')ok();const b=e.target.closest('[data-ins]');if(b){const p=E.selectionStart??E.value.length;E.value=E.value.slice(0,p)+b.dataset.ins+E.value.slice(E.selectionEnd??p);E.focus()}});
+  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ok();if(e.key==='Escape')close()})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-psf-add]'))psDialog(null);
+  const ed=e.target.closest('[data-psf-edit]');if(ed)psDialog(+ed.dataset.psfEdit);
+  const dl=e.target.closest('[data-psf-del]');if(dl&&confirm('Remove the column "'+PSF[+dl.dataset.psfDel].name+'"?')){PSF.splice(+dl.dataset.psfDel,1);psSave();keepScroll(render)}});
+/* --- sheet-style selection: drag / shift / ctrl-click, live Sum · Avg · Count · Min · Max --- */
+const PSS={tbl:null,set:new Set(),base:new Set(),anchor:null,drag:false};
+const psNum=td=>{const t=td.textContent.replace(/[,\s+]/g,'').replace('−','-');if(!t||t==='–')return null;const v=parseFloat(t);return isNaN(v)?null:v};
+function psClear(){PSS.set.forEach(td=>td.classList.remove('pssel'));PSS.set=new Set();PSS.tbl=null;psStat()}
+function psStat(){let b=document.getElementById('psStat');if(!b){b=document.createElement('div');b.id='psStat';document.body.appendChild(b)}
+  const v=[...PSS.set].map(psNum).filter(x=>x!=null);if(PSS.set.size<2&&!v.length){b.classList.remove('on');return}
+  const sm=v.reduce((a,x)=>a+x,0);b.innerHTML=`<span>Sum <b>${n1(sm)}</b></span><span>Avg <b>${v.length?n1(sm/v.length):'–'}</b></span><span>Count <b>${v.length}</b></span><span>Min <b>${v.length?n1(Math.min(...v)):'–'}</b></span><span>Max <b>${v.length?n1(Math.max(...v)):'–'}</b></span>`;b.classList.add('on')}
+function psRect(a,z){const t=a.closest('table'),r0=Math.min(a.parentNode.rowIndex,z.parentNode.rowIndex),r1=Math.max(a.parentNode.rowIndex,z.parentNode.rowIndex),c0=Math.min(a.cellIndex,z.cellIndex),c1=Math.max(a.cellIndex,z.cellIndex);
+  const out=new Set();for(let r=r0;r<=r1;r++){const row=t.rows[r];if(!row||row.parentNode.tagName!=='TBODY')continue;for(let c=c0;c<=c1;c++){const td=row.cells[c];if(td&&td.classList.contains('num'))out.add(td)}}return out}
+function psApply(n){PSS.set.forEach(td=>{if(!n.has(td))td.classList.remove('pssel')});n.forEach(td=>td.classList.add('pssel'));PSS.set=n;psStat()}
+document.addEventListener('mousedown',e=>{const td=e.target.closest('.pst tbody td.num');if(!td){if(!e.target.closest('#psStat,#psDlg'))psClear();return}
+  e.preventDefault();const t=td.closest('table');if(PSS.tbl&&PSS.tbl!==t)psClear();PSS.tbl=t;
+  if(e.shiftKey&&PSS.anchor&&PSS.anchor.closest('table')===t){psApply(new Set([...PSS.base,...psRect(PSS.anchor,td)]));return}
+  PSS.base=(e.metaKey||e.ctrlKey)?new Set(PSS.set):new Set();PSS.anchor=td;PSS.drag=true;psApply(new Set([...PSS.base,td]))});
+document.addEventListener('mouseover',e=>{if(!PSS.drag)return;const td=e.target.closest('.pst tbody td.num');if(td&&td.closest('table')===PSS.tbl)psApply(new Set([...PSS.base,...psRect(PSS.anchor,td)]))});
+document.addEventListener('mouseup',()=>{PSS.drag=false});
+document.addEventListener('keydown',e=>{if(!PSS.set.size)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='c'&&!String(getSelection())){
+  const rows={};PSS.set.forEach(td=>{const r=td.parentNode.rowIndex;(rows[r]=rows[r]||[]).push(td)});
+  const tsv=Object.keys(rows).sort((a,b)=>a-b).map(r=>rows[r].sort((a,b)=>a.cellIndex-b.cellIndex).map(td=>{const v=psNum(td);return v==null?'':v}).join('\t')).join('\n');
+  navigator.clipboard?.writeText(tsv);e.preventDefault()}
+  else if(e.key==='Escape'&&!S.present)psClear()});
+function viewPS(noK){
+  const list=filtered();if(!list.length)return noMatch();
+  const PER={};for(const k in PLAN){const i=k.lastIndexOf('|');if(k.slice(i+1)>=TODAY)PER[k.slice(0,i)]=(PER[k.slice(0,i)]||0)+(PLAN[k]||0)}   /* plan from today to season end, per plot */
+  const days=psDays();const z=v=>Math.abs(v)<0.05?'<span class="calc">–</span>':n0(v);
+  const dcls=d=>{const w=new Date(d+'T00:00:00Z').getUTCDay();return (d===TODAY?'today ':d<TODAY?'pastd ':'')+(w===5?'wk':'')};
+  const head=(labels)=>`<thead><tr class="psm">${labels.map((l,i)=>`<th class="psl psl${i}" rowspan="2">${l}</th>`).join('')}<th rowspan="2">Total area</th><th rowspan="2">Prod area<span class="f">EXP</span></th><th rowspan="2">Prod qty<span class="f">budget EXP</span></th><th rowspan="2">Yield<span class="f">t/fed EXP</span></th><th rowspan="2">Budget</th><th rowspan="2">Agro qty<span class="f">latest</span></th><th rowspan="2">Est. change</th><th rowspan="2">Harvest<span class="f">Raw PK</span></th><th rowspan="2">Sales<span class="f">sort + local</span></th><th rowspan="2" class="psrem">Remaining<span class="f">latest − Raw PK</span></th><th rowspan="2" class="psp">Period<span class="f">today → end</span></th>${PSF.map((f,i)=>`<th rowspan="2" class="psfh" title="${esc(f.expr)}">${esc(f.name)}<span class="f"><button class="psfb" data-psf-edit="${i}" title="Edit">✎</button><button class="psfb" data-psf-del="${i}" title="Remove">✕</button></span></th>`).join('')}${days.map(d=>`<th class="psd ${dcls(d)}">${new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}</th>`).join('')}</tr>
+    <tr>${days.map(d=>`<th class="psd ${dcls(d)}" data-psday="${d}">${fmtD(d)}</th>`).join('')}</tr></thead>`;
+  const row=(labels,ps,cls)=>{const a=psAgg(ps);const ch=a.agro-a.bud;const pd=days.map(d=>ps.reduce((t,p)=>t+planVal(p,d),0));
+    const period=ps.reduce((t,p)=>t+(PER[p.id]||0),0);
+    return `<tr class="${cls||''}">${labels.map((l,i)=>`<td class="psl psl${i}">${l}</td>`).join('')}<td class="num">${n1(a.area)}</td><td class="num">${z(a.parea)}</td><td class="num">${z(a.pqty)}</td><td class="num">${a.parea?n1(a.pqty/a.parea):'<span class="calc">–</span>'}</td>
+      <td class="num">${z(a.bud)}</td><td class="num"><b>${z(a.agro)}</b></td><td class="num ${ch>0.5?'pos':ch<-0.5?'neg':''}">${a.bud||a.agro?sgn(ch):'<span class="calc">–</span>'}</td><td class="num">${z(a.harv)}</td><td class="num">${z(a.sales)}</td><td class="num ${a.agro-a.harv<-0.5?'neg':''}">${z(a.agro-a.harv)}</td><td class="num psp">${z(period)}</td>
+      ${PSF.map(f=>{const v=psEval(f.ast,{area:a.area,parea:a.parea,pqty:a.pqty,yield:a.parea?a.pqty/a.parea:null,bud:a.bud,agro:a.agro,change:ch,harv:a.harv,sales:a.sales,remain:a.agro-a.harv,period});return `<td class="num psf ${v!=null&&v<-0.05?'neg':''}">${v==null?'<span class="calc">–</span>':n1(v)}</td>`}).join('')}
+      ${pd.map((v,i)=>`<td class="num psd ${dcls(days[i])}">${v?n0(v):''}</td>`).join('')}</tr>`};
+  const grp=(keyFn)=>{const g={};list.forEach(p=>(g[keyFn(p)]=g[keyFn(p)]||[]).push(p));return g};
+  const tOrd=(a,b)=>a.localeCompare(b);
+  // 1 · by variety (ordered by type, then variety)
+  const byV=grp(p=>p.variety);const vt=v=>byV[v][0].type||'';
+  const vRows=Object.keys(byV).sort((a,b)=>tOrd(vt(a),vt(b))||tOrd(a,b)).map(v=>row([esc(v)],byV[v])).join('')+row(['Total'],list,'tot');
+  // 2 · by farm
+  const byF=grp(p=>p.farm);const fRows=Object.keys(byF).sort(tOrd).map(f=>row([esc(f)],byF[f])).join('')+row(['Total'],list,'tot');
+  // 3 · type › variety › farm with All subtotals (All <variety> only when it spans 2+ farms)
+  const byT=grp(p=>p.type||'—');let tvf='';
+  Object.keys(byT).sort(tOrd).forEach(t=>{const tps=byT[t];tvf+=row([esc(t),'All '+esc(t),'All'],tps,'pssub1');
+    const vs={};tps.forEach(p=>(vs[p.variety]=vs[p.variety]||[]).push(p));
+    Object.keys(vs).sort(tOrd).forEach(v=>{const fs={};vs[v].forEach(p=>(fs[p.farm]=fs[p.farm]||[]).push(p));const fk=Object.keys(fs).sort(tOrd);
+      if(fk.length>1)tvf+=row([esc(t),'All '+esc(v),'All'],vs[v],'pssub2');
+      fk.forEach(f=>tvf+=row([esc(t),esc(v),esc(f)],fs[f]))})});
+  tvf+=row(['','Total',''],list,'tot');
+  const card=(title,sub,labels,body)=>`<div class="card"><h2>${title}</h2><div class="sub">${sub}</div><div class="table-wrap pswrap"><table class="pst cols${labels.length}">${head(labels)}<tbody>${body}</tbody></table></div></div>`;
+  return (noK?'':kpis(list))+`<div class="pstools"><button class="btn sm" data-psf-add>+ Formula column</button><span class="sub">Drag over numbers to see Sum · Avg · Count · Min · Max (Shift-click extends, ⌘/Ctrl-click adds, ⌘/Ctrl-C copies). Formula columns are saved in this browser only.</span></div><div class="stack">
+    ${card('By variety','Same columns as the Plan tab of the hourly sheet. Day columns are planned Raw PK tonnes for the whole season; past days are shaded, today is highlighted.',['Variety'],vRows)}
+    ${card('By farm','Same totals by farm.',['Farm'],fRows)}
+    ${card('By type, variety and farm','"All" rows add up the rows under them.',['Type','Variety','Farm'],tvf)}</div>`;
+}
+function psCSS(){const L=200,W=60,N=11+PSF.length;let c='';[1,3].forEach(n=>{c+=`.pst.cols${n} thead tr.psm>:nth-child(${n+N}),.pst.cols${n} tbody tr>:nth-child(${n+N}){box-shadow:inset -2px 0 0 var(--border2)}`;for(let i=0;i<N;i++){const sel=`.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}),.pst.cols${n} tbody tr>:nth-child(${n+1+i})`;
+  c+=`${sel}{position:sticky;left:${L+i*W}px;width:${W}px;min-width:${W}px;max-width:${W}px;box-sizing:border-box;padding:4px 4px;z-index:2;text-align:center}.pst.cols${n} tbody tr>:nth-child(${n+1+i}){background:var(--card)}.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}){z-index:6}`}});
+  let st=document.getElementById('psCSS');if(!st){st=document.createElement('style');st.id='psCSS';document.head.appendChild(st)}st.textContent=c+'.pst.pst tbody tr.tot>td{background:var(--subtot)}.pst.pst tbody tr.pssub1>td{background:color-mix(in srgb,var(--grp-bg,var(--accent-bg)) 70%,var(--card))}.pst.pst tbody tr.pssub2>td{background:color-mix(in srgb,var(--bg2) 55%,var(--card))}'}
+function psScrollToday(){psCSS();psClear();requestAnimationFrame(()=>document.querySelectorAll('.pswrap').forEach(w=>{const r1=w.querySelector('thead tr.psm');if(r1){const h=r1.getBoundingClientRect().height;w.querySelectorAll('thead tr:nth-child(2) th').forEach(t=>t.style.top=h+'px')}const th=w.querySelector(`th[data-psday="${TODAY}"]`);if(!th)return;
+  w.scrollLeft=Math.max(0,th.offsetLeft-(200+(11+PSF.length)*60)-34*2);
+  if(!w._sync){w._sync=1;w.addEventListener('scroll',()=>{if(window._psLock)return;window._psLock=1;document.querySelectorAll('.pswrap').forEach(o=>{if(o!==w)o.scrollLeft=w.scrollLeft});requestAnimationFrame(()=>window._psLock=0)},{passive:true})}}))}
 function viewChg(){
   const list=filtered();if(!list.length)return noMatch();const ch=allChanges(list,S.since);
   const before=list.reduce((s,p)=>s+estAt(p,S.since),0),after=list.reduce((s,p)=>s+est(p),0);
@@ -1504,7 +1645,7 @@ document.addEventListener('change',e=>{const m=e.target.closest('[data-month]');
 });
 
 // ---------- present mode ----------
-const SLIDES=['Season position','What changed','Plan vs actual','Plots & daily plan'];
+const SLIDES=['Harvest Presenter','Season position','What changed','Plan vs actual','Plots & daily plan'];
 function bridgeRows(entries){const mx=Math.max(1,...entries.map(r=>Math.abs(r[1])));
   return entries.map(([k,v])=>`<div class="brow"><span>${esc(k)}</span><span class="track"><i style="left:${v<0?50-Math.abs(v)/mx*50:50}%;width:${Math.abs(v)/mx*50}%;background:${v<0?'var(--red)':'var(--green)'}"></i><i style="left:50%;width:1px;background:var(--border2)"></i></span><span class="num ${v<0?'neg':'pos'}">${sgn(v)} t</span></div>`).join('')}
 function dayTot(p,d){const a=p.daily[d];return a?a[0]:0}   /* Raw PK for a plot-day */
@@ -1513,11 +1654,11 @@ function vmark(a,pl){if(!pl||Math.abs(a-pl)<=0.5)return '';return a>pl?'<span cl
 function last7(ps){const ds=[...Array(7)].map((_,i)=>addDays(TODAY,i-7));const a=ds.reduce((s,d)=>s+ps.reduce((t,p)=>t+dayTot(p,d),0),0),pl=ds.reduce((s,d)=>s+ps.reduce((t,p)=>t+planVal(p,d),0),0);
   if(!a&&!pl)return '<span class="calc">–</span>';return `<span class="av">${vmark(a,pl)}${n0(a)}</span><div class="pln">plan ${n0(pl)}</div>`}
 function presentView(){
-  const list=filtered();const A=agg(list,S.since);const sl=S.slide||0;
+  const list=filtered();const A=agg(list,S.since);const di=S.slide||0;const sl=di===0?4:di-1;   /* slide 1 on screen = Harvest Presenter (body 4) */
   const bar=`<div class="pbar"><span class="t">Citrus harvest · ${S.farm==='All'?'All farms':esc(S.farm)}</span><span class="m">Week ${isoWeek(TODAY)} · changes since ${sinceLbl()}</span>
     <span class="spacer"></span>
     <span class="pf">${FARMS.map(f=>`<button data-farm="${f}" class="${S.farm===f?'on':''}">${f}</button>`).join('')}</span>
-    <span class="pslides">${SLIDES.map((s,i)=>`<button data-slide="${i}" class="${sl===i?'on':''}">${i+1} · ${s}</button>`).join('')}</span>
+    <span class="pslides">${SLIDES.map((s,i)=>`<button data-slide="${i}" class="${di===i?'on':''}">${i+1} · ${s}</button>`).join('')}</span>
     <button class="pbtn" id="exitPresent">Exit ✕</button></div>`;
   const byV={};list.forEach(p=>(byV[p.variety]=byV[p.variety]||[]).push(p));
   const vents=Object.entries(byV).map(([k,ps])=>{GROUPS[k]=ps;return [k,ps,agg(ps,S.since)]}).sort((a,b)=>b[2].est-a[2].est);
@@ -1554,10 +1695,12 @@ function presentView(){
     const ap=pastD.reduce((s,d)=>s+list.reduce((t,p)=>t+dayTot(p,d),0),0),pp=pastD.reduce((s,d)=>s+list.reduce((t,p)=>t+planVal(p,d),0),0);
     body=`<h2 class="ph">Last 7 days: ${n0(ap)} t Raw PK${pp?` against a plan of ${n0(pp)} t`:', no plan entered for these days'}</h2><div class="psub">${pp?`${sgn(ap-pp)} t (${sgn((ap-pp)/pp*100,n1)}%)`:'–'} · daily actual vs plan by variety and farm, with the plan ahead</div>
     <div class="pest">${viewEst('sum')}</div>`;
-  } else {
+  } else if(sl===3){
     body=`<div class="pest">${viewEst('grid')}</div>`;
+  } else {
+    body=`<h2 class="ph">Harvest Presenter</h2><div class="psub">By variety, by farm, and by type › variety › farm · day columns are planned Raw PK tonnes</div><div class="pest">${viewPS(true)}</div>`;
   }
-  return bar+`<div class="pbody">${body}</div><div class="pnav"><span>← → to move between slides · Esc to exit</span><span>${sl+1} / ${SLIDES.length}</span></div>`;
+  return bar+`<div class="pbody">${body}</div><div class="pnav"><span>← → to move between slides · Esc to exit</span><span>${di+1} / ${SLIDES.length}</span></div>`;
 }
 function setPresent(on){S.present=on;S.slide=0;document.body.classList.toggle('present',on);setSide(false);
   if(on){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{})}
@@ -1572,7 +1715,8 @@ document.addEventListener('keydown',e=>{if(!S.present||root.innerHTML||e.default
   if(e.key==='ArrowRight'){S.slide=Math.min(SLIDES.length-1,(S.slide||0)+1);render()}
   else if(e.key==='ArrowLeft'){S.slide=Math.max(0,(S.slide||0)-1);render()}
   else if(e.key==='Escape')setPresent(false)});
-/* leaving fullscreen keeps Present mode; Exit or Esc leaves it */
+/* Esc in fullscreen is eaten by the browser (it only leaves fullscreen), so leaving fullscreen also leaves Present mode */
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.present)setPresent(false)});
 /* sum rows stick under the grid header until the next sum row scrolls up: needs the header's real height */
 function setHH(){document.querySelectorAll('.table-wrap.sumx').forEach(w=>{const upd=()=>{const o=w.scrollWidth>w.clientWidth+2;w.classList.toggle('xscroll',o);w.classList.toggle('xend',!o||w.scrollLeft+w.clientWidth>=w.scrollWidth-2)};upd();if(!w.dataset.xs){w.dataset.xs=1;w.addEventListener('scroll',upd,{passive:true})}});document.querySelectorAll('.table-wrap > table.sg').forEach(t=>{const w=t.parentElement;w.classList.remove('pagestick');w.classList.toggle('pagestick',innerWidth>=1100&&t.scrollWidth<=w.clientWidth+1)});document.querySelectorAll('.mg').forEach(m=>{const th=m.querySelector('thead');if(!th)return;const r1=th.rows[0]?.getBoundingClientRect().height||28;m.style.setProperty('--h1',Math.floor(r1)+'px');/* use the frozen header cell's real bottom edge (sticky cells report their stuck position, so this is right at any scroll); 1px overlap hides any seam */
   const lr=th.rows[th.rows.length-1],c=lr&&[...lr.cells].find(x=>!x.classList.contains('stk')&&!x.classList.contains('stk2'))||lr?.cells[0];
@@ -1583,9 +1727,9 @@ function alignHeads(scope){(scope||document).querySelectorAll('table').forEach(t
   const body=[...t.tBodies[0]?.rows||[]].find(r=>!r.classList.contains('grp')&&!r.classList.contains('tot')&&r.cells.length===hr.cells.length);if(!body)return;
   [...hr.cells].forEach((th,i)=>{const td=body.cells[i];if(!td||th.classList.contains('lh')||th.classList.contains('c'))return;
     const isNum=td.classList.contains('num')||td.classList.contains('day')||td.classList.contains('dsum')||td.classList.contains('stk2')||!!td.querySelector('.dayin,.mval');th.classList.toggle('num',isNum)})})}
-function render(){if(S.present){$('#page').innerHTML=presentView();setHH();alignHeads();alignRail();if(RD)redrawDrag();return}chrome();const pg=$('#page');
+function render(){if(S.present){$('#page').innerHTML=presentView();if(!S.slide)psScrollToday();setHH();alignHeads();alignRail();if(RD)redrawDrag();return}chrome();const pg=$('#page');
   if(S.tab==='plan')S.tab='est';
-  pg.innerHTML=S.tab==='est'?viewEst():S.tab==='sum'?viewSum():viewChg();alignHeads();setHH();alignRail();if(RD)redrawDrag();
+  pg.innerHTML=S.tab==='est'?viewEst():S.tab==='sum'?viewSum():S.tab==='ps'?viewPS():viewChg();if(S.tab==='ps')psScrollToday();alignHeads();setHH();alignRail();if(RD)redrawDrag();
   if(window.HP2Bulk)HP2Bulk.afterRender(S.tab);}
 
 /* ---------- live updates (Supabase Realtime) ----------
