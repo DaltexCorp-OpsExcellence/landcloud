@@ -119,6 +119,7 @@ button{cursor:pointer}
 .badge-warn{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
 .badge-fail{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
 .badge-neutral{background:var(--bg2);border-color:var(--border2);color:var(--text3)}
+.lin-tag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--accent);border:1px dashed var(--border2);border-radius:20px;padding:1px 8px;white-space:nowrap}
 .badge-fallow{background:transparent;border-color:var(--amber-border);color:var(--amber)}
 .lc-strike{text-decoration:line-through}
 .btn-tall{min-height:44px}
@@ -929,6 +930,30 @@ function isClosed(lc){ return CLOSED_LC.indexOf(lc)>=0; }
 function isOpen(lc){ return OPEN_LC.indexOf(lc)>=0; }
 function isNonPlanted(lc){ return lc==='cancelled'||lc==='fallow'; }
 // strikethrough only on the status text (never the block name), always with ⊘
+/* lineage tags: "Split → 05-10B, 05-10C" / "Replanted → 00-38A" on the old block, "Split from …" / "Replant of …" on the new one (display only) */
+var LIN=null, LIN_P=null;
+function loadLin(){ if(LIN_P) return LIN_P;
+  LIN_P=supabase.from('farm_block_lineage').select('event_type,parent_block_id,child_block_id').then(function(r){
+    var rows=(r&&r.data)||[]; var ids={}; rows.forEach(function(e){ ids[e.parent_block_id]=1; ids[e.child_block_id]=1; }); var list=Object.keys(ids);
+    if(!list.length){ LIN={out:{},inn:{}}; return LIN; }
+    var chunks=[]; for(var i=0;i<list.length;i+=150) chunks.push(list.slice(i,i+150));
+    return Promise.all(chunks.map(function(c){ return supabase.from('farm_blocks').select('id,aydi_block_number,planting_year').in('id',c); })).then(function(rs){
+      var nm={}; rs.forEach(function(x){ ((x&&x.data)||[]).forEach(function(b){ nm[b.id]=b.aydi_block_number+(b.planting_year?' ('+b.planting_year+')':''); }); });
+      var out={},inn={}; rows.forEach(function(e){ var t=e.event_type==='split'?'split':'replant';
+        (out[e.parent_block_id]=out[e.parent_block_id]||[]).push({t:t,n:nm[e.child_block_id]||'?'});
+        (inn[e.child_block_id]=inn[e.child_block_id]||[]).push({t:t,n:nm[e.parent_block_id]||'?'}); });
+      LIN={out:out,inn:inn}; return LIN; }); }, function(){ LIN={out:{},inn:{}}; return LIN; });
+  return LIN_P; }
+function linTags(id){ if(!LIN||!id) return []; var t=[];
+  var grp=function(arr,kind){ return arr.filter(function(x){return x.t===kind;}).map(function(x){return x.n;}).sort(); };
+  var o=LIN.out[id]||[], i=LIN.inn[id]||[], s;
+  if((s=grp(o,'split')).length) t.push({k:'split-out',txt:'Split → '+s.join(', '),tip:'This block was split into '+s.join(', ')});
+  if((s=grp(o,'replant')).length) t.push({k:'rep-out',txt:'Replanted → '+s.join(', '),tip:'This planting was replaced by '+s.join(', ')});
+  if((s=grp(i,'split')).length) t.push({k:'split-in',txt:'Split from '+s.join(', '),tip:'Created by splitting '+s.join(', ')});
+  if((s=grp(i,'replant')).length) t.push({k:'rep-in',txt:'Replant of '+s.join(', '),tip:'New planting replacing '+s.join(', ')});
+  return t; }
+function linText(id){ return linTags(id).map(function(x){return x.txt;}).join(' · '); }
+function linChips(id){ return linTags(id).map(function(x){ return ce('span',{key:x.k,className:'lin-tag',title:x.tip},x.txt); }); }
 function lcText(lc){ return lc==='cancelled' ? [ '⊘ ', ce('span',{key:'s',className:'lc-strike'},'Cancelled') ] : lcLabel(lc); }
 var CANCEL_REASONS=[['plan_dropped','Plan dropped'],['moved_plot','Moved to another plot'],['replaced_plan','Replaced by a different plan'],['other','Other']];
 function localToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1138,7 +1163,8 @@ function RegisterScreen(ctx){
   var ex=useState(null); var exporting=ex[0],setExporting=ex[1];
   var ee=useState(null); var expErr=ee[0],setExpErr=ee[1];
   var asm=useState({}); var aeroSum=asm[0],setAeroSum=asm[1];      // block_id -> TrueFruit summary (Aerobotics), current page
-  var am=useState(null); var aeroIds=am[0],setAeroIds=am[1];    // block_ids with TrueFruit measurements
+  var am=useState(null); var aeroIds=am[0],setAeroIds=am[1];
+  var lnt=useState(0); var setLinTick=lnt[1]; useEffect(function(){ window.__linRefresh=function(){ setLinTick(function(x){return x+1;}); }; loadLin().then(window.__linRefresh); return function(){ window.__linRefresh=null; }; },[]);    // block_ids with TrueFruit measurements
   var asl=useState(false); var aeroLoading=asl[0],setAeroLoading=asl[1];
   var als=useState(null); var aeroLastSync=als[0],setAeroLastSync=als[1];
   var showAero = ctx.crop==='all' || ctx.crop==='citrus';       // TrueFruit covers citrus only
@@ -1331,10 +1357,10 @@ function RegisterScreen(ctx){
   }
   function refreshAll(){ load(); loadMeta(); loadCounts(); loadFacet(); setFacetAero({key:null,map:null}); }
 
-  var chips=[ {k:'all_status',label:'All',n:counts.all_status}, {k:null,label:'Current',n:counts.all}, {k:'planned',label:'◌ Planned',n:counts.planned}, {k:'replanted',label:'↻ Replanted',n:counts.replanted},
+  var chips=[ {k:'all_status',label:'All',n:counts.all_status}, {k:null,label:'Current',n:counts.all}, {k:'replanted',label:'↻ Replanted',n:counts.replanted},
               {k:'no_cc',label:'Missing cost centre',n:counts.no_cc},
               {k:'no_aero',label:'No Aerobotics',n:counts.no_aero}, {k:'no_root',label:'Rootstock blank',n:counts.no_root},
-              {k:'retired',label:'↺ Retired',n:counts.retired}, {k:'cancelled',label:'⊘ Cancelled',n:counts.cancelled} ];
+              {k:'retired',label:'↺ Retired',n:counts.retired} ];
   if(showAero) chips.splice(chips.length-2,0,{k:'tf',label:'TrueFruit measured',n:counts.tf});
   var aeroSyncNote = (showAero&&aeroLastSync) ? ce('span',{key:'as',style:{fontSize:11,color:'var(--text3)',marginLeft:4},title:'Aerobotics data is copied into Land Cloud once a day (05:30 Cairo). Size now / Coloured / Clean are measured at the last TrueFruit visit; italic columns are Aerobotics forecasts.'},'Aerobotics synced '+aeroDT(aeroLastSync)) : null;
   var pages=Math.max(1,Math.ceil(st.total/PAGE));
@@ -1418,6 +1444,7 @@ function RegisterScreen(ctx){
               ce('td',{className:'num',style:b.jde_cost_center_id?null:{color:'var(--amber)'}}, b.jde_cost_center_id||'—'),
               ce('td',null, ce('span',{style:{display:'inline-flex',alignItems:'center',gap:6,flexWrap:'wrap'}},
                 ce('span',{className:'badge '+lcBadge(b.lifecycle),title:lcTip(b.lifecycle)}, lcText(b.lifecycle)),
+                linChips(b.id),
                 chainSet[b.id]?ce('span',{title:chainSet[b.id]==='pending'?'A replant is planned for this block; the current planting is still standing — open to see the timeline':'This plot has a replant lineage — open to see the timeline',style:{fontSize:10,fontWeight:600,color:'var(--accent)',border:'1px solid var(--accent2)',background:'color-mix(in srgb,var(--accent2) 12%,transparent)',borderRadius:20,padding:'1px 7px',whiteSpace:'nowrap'}},chainSet[b.id]==='pending'?'↻ replant planned':'↻ replanted'):null)),
               showAero ? aeroRegisterCells(aeroSum[b.id], b.product_id, aeroLoading) : null
             );
@@ -1488,7 +1515,7 @@ function exportPlotList(base, f, progress){
             b.rootstock_code,b.operational_block_id,1,(b.farm_rootstocks&&b.farm_rootstocks.name)||null,(b.varieties&&b.varieties.name)||null,
             b.planting_year, b.tree_count_actual!=null?b.tree_count_actual:b.tree_count_planted,
             b.lifecycle==='EXP'?'On':(b.last_producing_season!=null?b.last_producing_season:null),
-            ta,pl,num(b.aerobotics_area_ha),lcLabel(b.lifecycle),b.comments||null ];
+            ta,pl,num(b.aerobotics_area_ha),lcLabel(b.lifecycle)+(linText(b.id)?' · '+linText(b.id):''),b.comments||null ];
           var notes=[];
           cols.forEach(function(c){
             var y=c[0], w=S[b.id+'|'+y]; if(!w){ row.push(null); return; }
@@ -1836,7 +1863,7 @@ function BlockDetail(p){
   useEffect(function(){ if(b.variety_code!==undefined&&b.comments!==undefined&&b.rootstock_code!==undefined&&b.block_add!==undefined) return;
     supabase.from('farm_blocks').select('variety_code,rootstock_code,comments,cancel_reason,cancel_note,cancelled_at,block_add').eq('id',b.id).maybeSingle().then(function(r){ if(r.data) setB(function(prev){return Object.assign({},prev,r.data);}); });
   },[b.id]);
-  function done(){ setAction(null); if(p.onChanged) p.onChanged(); }
+  function done(){ setAction(null); LIN=null; LIN_P=null; loadLin().then(function(){ if(window.__linRefresh) window.__linRefresh(); }); if(p.onChanged) p.onChanged(); }   // lineage tags refresh after replant/split
   useEffect(function(){ function esc(e){ if(e.key==='Escape'&&!action) closeDrawer(); } window.addEventListener('keydown',esc); return function(){window.removeEventListener('keydown',esc);}; },[action]);
   useEffect(function(){
     supabase.from('v_farm_season_wide').select('season_year,scenario,planted_area_fed,balance_status,balance_residual_t,detail_mode,updated_at,metrics')
@@ -2148,13 +2175,14 @@ function BlockDetail(p){
           lc==='planned' ? cancelBtn : null,
           // fallow land can be replanted or retired, not split
           (lc!=='planned' && lc!=='fallow') ? ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('split');}},'Split block') : null,
-          lc!=='planned' ? ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('replant');}},'Replant') : null,
+          (lc==='EXP'||lc==='WIP'||lc==='nursery') ? ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('replant');}},'Replant') : null,
           ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('history');}},'History log'),
           // Retire kept apart from the everyday actions; the divider wraps with it
           lc!=='planned' ? ce('span',{className:'rc-retire-grp'},
             ce('span',{className:'rc-sep','aria-hidden':'true'}),
             ce('button',{className:'btn btn-secondary btn-sm',style:{color:'var(--red)',borderColor:'color-mix(in srgb,var(--red) 45%,var(--border))'},onClick:function(){setAction('retire');},title:'Retire this planting — irreversible'},'Retire')) : null
         ) : (canWrite ? ce('div',{className:'action-row',style:{margin:'0 0 16px',paddingBottom:14,borderBottom:'1px solid var(--border)'}},
+          lc==='retired' ? ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('retdate');}},'Change retirement date') : null,
           ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('history');}},'History log')) : null),
         doneBand,
         dupBand,
@@ -2169,6 +2197,7 @@ function BlockDetail(p){
           row('Planting year', b.planting_year),
           row('Cost centre', b.jde_cost_center_id||'— not assigned'),
           row('Lifecycle', lcLabel(b.lifecycle)),
+          linText(b.id) ? row('Lineage', linText(b.id)) : null,
           b.lifecycle==='cancelled' ? row('Cancelled', ((CANCEL_REASONS.filter(function(r){return r[0]===b.cancel_reason;})[0]||[null,b.cancel_reason||'—'])[1])+' · '+(b.cancelled_at||'—')+(b.cancel_note?' — '+b.cancel_note:'')) : null
         ),
         ce('div',{className:'section-title',style:{marginTop:18}},ce('span',{className:'section-title-bar'}),'Area'),
@@ -2200,6 +2229,7 @@ function BlockDetail(p){
     action==='cancel'  ? ce(CancelPlanModal,{block:b,onClose:function(){setAction(null);},onDone:done}) : null,
     action==='replant' ? ce(ReplantModal,{block:b,onClose:function(){setAction(null);},onDone:done}) : null,
     action==='split'   ? ce(SplitModal,{block:b,onClose:function(){setAction(null);},onDone:done}) : null,
+    action==='retdate' ? ce(RetireDateModal,{block:b,onClose:function(){setAction(null);},onDone:done}) : null,
     action==='history' ? ce(HistoryLogModal,{block:b,onClose:function(){setAction(null);}}) : null,
     action==='recode'  ? ce(RecodeModal,{block:b,peers:peers,onClose:function(){setAction(null);},onDone:function(res){
         var o=(res&&res.old)||{}, n=(res&&res.new)||{};
@@ -4097,7 +4127,7 @@ function useRefData(product_id){
 // One lifecycle track. pre_bearing/bearing are normally age-derived; kept selectable for manual correction.
 // nursery = propagation block (rootstock/berry), outside the bearing track — never auto-derived.
 // cancelled is never offered here — the Cancel plan modal is the only route to it.
-var LIFECYCLES=[['planned','Planned (not yet planted)'],['WIP','WIP — Work in progress'],['EXP','EXP — Expensed (producing)'],['nursery','Nursery (propagation)'],['fallow','Fallow (resting land, not currently planted)'],['retired','Retired']];
+var LIFECYCLES=[['WIP','WIP — Work in progress'],['EXP','EXP — Expensed (producing)'],['nursery','Nursery (propagation)'],['retired','Retired']];
 // a planned block is never offered Retired (a never-planted plan is cancelled, not retired)
 function lcOptions(cur){ return LIFECYCLES.filter(function(l){ return !(cur==='planned' && l[0]==='retired'); }).map(function(l){return {v:l[0],l:l[1]};}); }
 
@@ -4293,6 +4323,29 @@ function SetGeomModal(p){
       s.err?ce('div',{className:'band',style:{color:'var(--red)',borderColor:'var(--red)',background:'var(--red-bg)',marginTop:8}}, s.err):null));
 }
 
+/* ── Change retirement date (retired late / corrected later) ──────────── */
+function RetireDateModal(p){
+  var b=p.block;
+  var d=useState(b.valid_to||new Date().toISOString().slice(0,10)); var date=d[0],setDate=d[1];
+  var st=useState({busy:false,err:null}); var s=st[0],setS=st[1];
+  function save(){
+    if(!date){ setS({busy:false,err:'Choose a date.'}); return; }
+    if(b.valid_from && date<b.valid_from){ setS({busy:false,err:'The retirement date cannot be before the block started ('+b.valid_from+').'}); return; }
+    setS({busy:true,err:null});
+    supabase.from('farm_blocks').update({valid_to:date}).eq('id',b.id).select('id').then(function(r){
+      if(r.error){ setS({busy:false,err:r.error.message}); return; }
+      if(!r.data||!r.data.length){ setS({busy:false,err:'Not saved: you do not have permission to change this block.'}); return; }
+      p.onDone(); });
+  }
+  return ce(Modal,{title:'Change retirement date',sub:b.aydi_block_number,onClose:p.onClose,busy:s.busy,
+    footer:[ce('button',{key:'c',className:'btn btn-secondary btn-sm',onClick:p.onClose,disabled:s.busy},'Cancel'),
+            ce('button',{key:'r',className:'btn btn-primary btn-sm',onClick:save,disabled:s.busy}, s.busy?'Saving…':'Save date')]},
+    ce('div',null,
+      ce('p',{style:{fontSize:13,lineHeight:1.55,color:'var(--text2)'}},'Blocks are often retired late. Set the date the planting actually ended; nothing else about the block changes.'),
+      ce(Field,{label:'Retirement date'}, txt(date,setDate,{type:'date'})),
+      s.err?ce('div',{className:'band',style:{color:'var(--red)',borderColor:'var(--red)',background:'var(--red-bg)'}}, s.err):null));
+}
+
 /* ── Retire ───────────────────────────────────────────────────────────── */
 function RetireModal(p){
   var b=p.block;
@@ -4366,6 +4419,8 @@ function ReplantModal(p){
   function submit(){
     if(!v.variety_id){ setS({busy:false,err:'Choose the new variety.'}); return; }
     var py=numN(v.planting_year); if(py==null){ setS({busy:false,err:'Planting year is required.'}); return; }
+    if(!v.date){ setS({busy:false,err:'Effective date is required.'}); return; }
+    if(py>Number(String(v.date).slice(0,4))){ setS({busy:false,err:'Record the replant once it is planted: the planting year cannot be after the effective date.'}); return; }
     setS({busy:true,err:null,res:null});
     supabase.rpc('fn_replant_block',{ p_parent_id:b.id, p_new_variety_id:v.variety_id,
       p_new_rootstock_id:v.retain?null:(v.rootstock_id||null), p_new_planting_year:py,
@@ -4374,12 +4429,12 @@ function ReplantModal(p){
   }
   if(s.res) return ce(Modal,{title:'Replant recorded',sub:b.aydi_block_number,onClose:p.onDone,
     footer:ce('button',{className:'btn btn-primary btn-sm',onClick:p.onDone},'Done')},
-    ce('div',null, ce('div',{className:'ok-band'},'Replant recorded. The old planting is superseded (kept as history); a fresh planting starts on the same land. No production crosses the replant edge — the new variety builds its own record.')));
+    ce('div',null, ce('div',{className:'ok-band'},'Replant recorded. The old planting is retired (kept as history); the new planting starts as WIP on the same land. No production crosses the replant edge — the new variety builds its own record.')));
   return ce(Modal,{title:'Replant block',sub:b.aydi_block_number,onClose:p.onClose,busy:s.busy,
     footer:[ce('button',{key:'c',className:'btn btn-secondary btn-sm',onClick:p.onClose,disabled:s.busy},'Cancel'),
             ce('button',{key:'r',className:'btn btn-primary btn-sm',onClick:submit,disabled:s.busy}, s.busy?'Recording…':'Record replant')]},
     ce('div',null,
-      ce('p',{style:{fontSize:12.5,lineHeight:1.5,color:'var(--text3)',marginBottom:6}},'Same land, new planting. The current planting is superseded and kept as history; none of its tonnes carry over to the new variety.'),
+      ce('p',{style:{fontSize:12.5,lineHeight:1.5,color:'var(--text3)',marginBottom:6}},'Same land, new planting. The current planting is retired and kept as history; the new one starts as WIP; none of its tonnes carry over to the new variety.'),
       ce(Field,{label:'New variety'}, selx(v.variety_id, up('variety_id'), [{v:'',l:'— select —'}].concat((ref.varieties||[]).map(function(x){return {v:x.id,l:x.name+(x.code?' ('+x.code+')':'')};})))),
       ce('label',{style:{display:'flex',alignItems:'center',gap:8,fontSize:13,margin:'12px 0 2px'}},
         ce('input',{type:'checkbox',checked:v.retain,onChange:function(e){ setV(Object.assign({},v,{retain:e.target.checked})); }}),
@@ -4455,7 +4510,7 @@ function SplitModal(p){
   if(s.res){ var warns=(s.res.data&&s.res.data.warnings)||[];
     return ce(Modal,{title:'Split recorded',sub:b.aydi_block_number,onClose:p.onDone,
       footer:ce('button',{className:'btn btn-primary btn-sm',onClick:p.onDone},'Done')},
-      ce('div',null, ce('div',{className:'ok-band'},'Split recorded. The parent is superseded; each child carries its area-share of the parent’s prior production and its own details. History follows the land.'),
+      ce('div',null, ce('div',{className:'ok-band'},'Split recorded. The parent is retired (kept as history); each child carries its area-share of the parent’s prior production and its own details. History follows the land.'),
         (warns.length?ce('div',{className:'band'}, warns.join(' ')):null),
         (s.res.fails?ce('div',{className:'band'}, s.res.fails+' of '+s.res.geomTotal+' boundary write(s) didn’t save (needs the PostGIS geometry RPC). Every block detail — trees, planted area, aerobotics, cost centre — committed with the split; just redraw those boundaries from the Farm Map.'):null)));
   }
